@@ -5,8 +5,10 @@ zh=language=='zh_CN'
 project='PETSc/TAO 用户手册 · 非官方译本' if zh else 'PETSc/TAO Users Manual · Unofficial edition'
 author='PETSc Developers and Contributors'
 copyright='1991–2025 UChicago Argonne, LLC and the PETSc Developers and Contributors'
-root_doc='manual/index'
-extensions=['myst_parser','sphinxcontrib.bibtex']
+book=os.getenv('BOOK')=='1'
+root_doc='manual/index' if book else 'index'
+if book: exclude_patterns=['index.md']+[x+'/**' for x in ('overview','developers','changes','community','faq','tutorials','miscellaneous','manualpages','petsc4py','install')]
+extensions=['sphinx_design','myst_parser','sphinxcontrib.bibtex']
 myst_enable_extensions=['fieldlist','dollarmath','amsmath','deflist','colon_fence']
 bibtex_bibfiles=['zh_CN/petsc.bib' if zh else 'upstream/doc/petsc.bib']
 extensions.append('sphinx.ext.intersphinx')
@@ -31,6 +33,30 @@ def external(app,env,node,content):
         return nodes.reference('', '',content,refuri='https://petsc.org/main/'+target.strip('/').removesuffix('/index')+'/')
 def adapt(app,docname,source):
     source[0]=source[0].replace('PETSC_DOC_OUT_ROOT_PLACEHOLDER','https://petsc.org/main')
+    source[0]=source[0].replace('./manual/manual.pdf','https://petsc.org/main/manual/manual.pdf').replace('../../manualpages/Mat/MATSOLVERSUPERLU.html','https://petsc.org/main/manualpages/Mat/MATSOLVERSUPERLU/')
+    import re
+    if docname.startswith('manualpages/') or docname=='overview/index':
+        def api(m):
+            target=m[1].replace('../manualpages/','').removesuffix('.md')
+            label=target.split('/')[0]
+            return label+' <https://petsc.org/main/manualpages/'+target.removesuffix('/index')+'/>'
+        source[0]=re.sub(r'^((?:\.\./manualpages/)?singleindex(?:\.md)?|[A-Za-z0-9_]+/index(?:\.md)?)$',api,source[0],flags=re.M)
+    extra={'community/index':['meetings/2026/index','meetings/2025/index','meetings/2024/index','meetings/2023/index','bofs/2026_Feb_CASS'],'tutorials/index':['physics/guide_to_stokes']}
+    if docname in extra:
+        source[0]+='\n\n```{toctree}\n:maxdepth: 1\n\n'+'\n'.join(extra[docname])+'\n```\n'
+    if docname=='index':
+        import re
+        title='PETSc 中文文档' if zh else 'PETSc Documentation'
+        body=re.sub(r'(?m)^# .*$', '',source[0],count=1)
+        body=re.sub(r'(?m)^## [^\n]*\n+```\{toctree\}[^`]+```','',body)
+        info='非官方译本 · [用户手册](manual/index.md) · [安装指南](install/index.md) · [常见问题](faq/index.md)' if zh else 'Unofficial edition · [Manual](manual/index.md) · [Installation](install/index.md) · [FAQ](faq/index.md)'
+        source[0]=f'# {title}\n\n{info}\n\n```{{toctree}}\n:maxdepth: 1\n\noverview/index\ninstall/index\ntutorials/index\nmanual/index\nmanualpages/index\npetsc4py/index\nfaq/index\ncommunity/index\ndevelopers/index\nchanges/index\nmiscellaneous/index\n```\n\n'+body
+    if docname in ('overview/index','manualpages/index'):
+        source[0]=re.sub(r'(?m)^\.\./(?:manual|manualpages|changes)/index(?:.rst)?\n','',source[0])
+    if not book and docname=='developers/style':
+        source[0]=source[0].replace(':filter: docname in docnames',':filter: docname in docnames and key != "mills2024"')
+    if docname in ('changes/322','changes/326'):
+        source[0]+='\n\n```{bibliography} /petsc.bib\n:filter: docname in docnames\n```\n'
     if docname=='manual/index':
         front,toc=source[0].split('```{toctree}',1)
         title = 'PETSc/TAO 用户手册' if zh else 'PETSc/TAO Users Manual'
@@ -53,7 +79,7 @@ def manual_tree(html):
         if not ul: continue
         li['class'].append('has-children')
         details=tree.new_tag('details')
-        if 'current' in li['class'] or ('toctree-l1' in li['class'] and ul.select_one('a[href$=".html"]')):
+        if 'current' in li['class'] or (li.a and li.a.get('href','').endswith('manual/index.html')):
             details['open']='open'
         details.append(BeautifulSoup('<summary aria-label="'+('展开或收起' if zh else 'Toggle')+'"><span class="toctree-toggle"><i class="fa-solid fa-chevron-down"></i></span></summary>','html.parser'))
         ul.wrap(details)

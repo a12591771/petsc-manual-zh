@@ -1,12 +1,16 @@
-# PETSc/TAO 用户手册 · 非官方中文翻译
+# PETSc 中文文档 · 非官方翻译
 
-**[在线阅读中文版](https://a12591771.github.io/petsc-manual-zh/zh/manual/index.html)** · [English](https://a12591771.github.io/petsc-manual-zh/en/manual/index.html) · **[下载中文 EPUB](https://a12591771.github.io/petsc-manual-zh/PETSc-zh.epub)**
+**[在线阅读中文版](https://a12591771.github.io/petsc-manual-zh/zh/index.html)** · [English](https://a12591771.github.io/petsc-manual-zh/en/index.html) · **[下载中文 EPUB](https://a12591771.github.io/petsc-manual-zh/PETSc-zh.epub)**
 
 打开任意章节，点击页首的 English / 简体中文 即可切换原文与译文。
 
-[英文源文件](upstream/doc/manual/) · [中文源文件](zh_CN/manual/) · [原作许可](upstream/LICENSE)
+[用户手册](https://a12591771.github.io/petsc-manual-zh/zh/manual/index.html) · [安装](https://a12591771.github.io/petsc-manual-zh/zh/install/index.html) · [教程](https://a12591771.github.io/petsc-manual-zh/zh/tutorials/index.html) · [常见问题](https://a12591771.github.io/petsc-manual-zh/zh/faq/index.html)
 
-底稿为 [PETSc main · 7b2bb423](https://github.com/petsc/petsc/tree/7b2bb4232209909f1f2d62ca7243bd2caae5351f/doc/manual)，不是稳定版。插图来自 [PETSc images/main-2](https://gitlab.com/petsc/images/-/tree/main-2) 和官方站点，跨手册引用使用 petsc.org/main 的索引。原著署名见手册首页。本站非 PETSc 官方出版物。译文由 CPA 调用 `deepseek-v4.1-flash` 辅助生成，经过结构检查和局部修订，未逐句人工审校。技术细节以相应版本原文为准。
+网站收录上游 `doc/` 下 177 个 Markdown 文件的中英文版本。EPUB 收录用户手册。由源码生成的逐函数 API 和独立 petsc4py 参考文档以官方站点为准。
+
+[英文源文件](upstream/doc/) · [中文源文件](zh_CN/) · [原作许可](upstream/LICENSE)
+
+底稿为 [PETSc main · 7b2bb423](https://github.com/petsc/petsc/tree/7b2bb4232209909f1f2d62ca7243bd2caae5351f/doc)，不是稳定版。插图来自 [PETSc images/main-2](https://gitlab.com/petsc/images/-/tree/main-2) 和官方站点，跨手册引用使用 petsc.org/main 的索引。原著署名见手册首页。本站非 PETSc 官方出版物。译文由 CPA 调用 `deepseek-v4.1-flash` 和 `gpt-6-luna` 辅助生成，经过结构检查和局部修订，未逐句人工审校。技术细节以相应版本原文为准。
 
 ## 本地构建（仅供维护者，在线阅读无需安装）
 
@@ -26,4 +30,4 @@ python -m http.server 8000 -d _build/site
 
 ## 校订
 
-按章节对照同名文件，只改 `zh_CN/manual/` 中的自然语言，保留 MyST 标签、引用目标、公式、代码、命令行与文件路径。统一使用“线性方程组、预条件器、残差、矩阵组装、Krylov 子空间”。更新底稿时按 Git 差异翻译变动小节，复查例程、图片和公式，再构建两种格式。
+按章节对照同名文件，只改 `zh_CN/` 中的自然语言，保留 MyST 标签、引用目标、公式、代码、命令行与文件路径。统一使用“线性方程组、预条件器、残差、矩阵组装、Krylov 子空间”。更新底稿时按 Git 差异翻译变动小节，复查例程、图片和公式，再构建两种格式。
