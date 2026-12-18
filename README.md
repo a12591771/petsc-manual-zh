@@ -1,10 +1,14 @@
 # PETSc/TAO 用户手册 · 非官方中文翻译
 
+**[在线阅读中文版](https://a12591771.github.io/petsc-manual-zh/zh/manual/index.html)** · [English](https://a12591771.github.io/petsc-manual-zh/en/manual/index.html) · **[下载中文 EPUB](https://a12591771.github.io/petsc-manual-zh/PETSc-zh.epub)**
+
+打开任意章节，点击页首的 English / 简体中文 即可切换原文与译文。
+
 [英文源文件](upstream/doc/manual/) · [中文源文件](zh_CN/manual/) · [原作许可](upstream/LICENSE)
 
 底稿为 [PETSc main · 7b2bb423](https://github.com/petsc/petsc/tree/7b2bb4232209909f1f2d62ca7243bd2caae5351f/doc/manual)，不是稳定版。插图来自 [PETSc images/main-2](https://gitlab.com/petsc/images/-/tree/main-2) 和官方站点，跨手册引用使用 petsc.org/main 的索引。原著署名见手册首页。本站非 PETSc 官方出版物。译文由 CPA 调用 `deepseek-v4.1-flash` 辅助生成，经过结构检查和局部修订，未逐句人工审校。技术细节以相应版本原文为准。
 
-## 构建
+## 本地构建（仅供维护者，在线阅读无需安装）
 
 Linux、Python 3.12、Node.js 20、GNU Make。保留仓库中的符号链接。无需模型、密钥或 PETSc 安装。
 
