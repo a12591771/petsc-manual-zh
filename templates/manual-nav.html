@@ -1,0 +1,4 @@
+<nav class="bd-docs-nav bd-links" aria-label="{{ '全书目录' if language == 'zh_CN' else 'Contents' }}">
+  <p class="bd-links__title"><a href="{{ pathto(root_doc) }}">{{ '全书目录' if language == 'zh_CN' else 'Contents' }}</a></p>
+  <div class="bd-toc-item navbar-nav">{{ manual_tree(toctree(maxdepth=3, collapse=False, includehidden=True, titles_only=False)) | safe }}</div>
+</nav>
