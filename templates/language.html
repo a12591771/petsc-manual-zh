@@ -1,0 +1,1 @@
+{% if language == 'zh_CN' %}<a class="btn" href="{{ '../' * (pagename.count('/') + 1) }}PETSc-zh.epub">EPUB</a>{% endif %}<a class="btn btn-outline-primary text-nowrap" href="{{ '../' * (pagename.count('/') + 1) }}{{ 'en' if language == 'zh_CN' else 'zh' }}/{{ pagename }}.html" onclick="this.hash=location.hash">{{ 'English' if language == 'zh_CN' else '简体中文' }}</a>

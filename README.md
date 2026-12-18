@@ -1,13 +1,25 @@
-# PETSc/TAO 用户手册中文翻译（非官方）
+# PETSc/TAO 用户手册 · 非官方中文翻译
 
-状态：已固定英文试译底稿，尚未翻译或发布。原作者及许可见 [PETSc LICENSE](upstream/LICENSE)。
+[英文源文件](upstream/doc/manual/) · [中文源文件](zh_CN/manual/) · [原作许可](upstream/LICENSE)
 
-上游：[petsc/petsc · doc/manual](https://github.com/petsc/petsc/tree/7b2bb4232209909f1f2d62ca7243bd2caae5351f/doc/manual)，取自 main，非 release。`upstream/` 只存原样摘录及许可。当前为三个章节，不是完整手册。
+底稿为 [PETSc main · 7b2bb423](https://github.com/petsc/petsc/tree/7b2bb4232209909f1f2d62ca7243bd2caae5351f/doc/manual)，不是稳定版。插图来自 [PETSc images/main-2](https://gitlab.com/petsc/images/-/tree/main-2) 和官方站点，跨手册引用使用 petsc.org/main 的索引。原著署名见手册首页。本站非 PETSc 官方出版物。译文由 CPA 调用 `deepseek-v4.1-flash` 辅助生成，经过结构检查和局部修订，未逐句人工审校。技术细节以相应版本原文为准。
 
-## 工作流
+## 构建
 
-1. 先试译 `about_this_manual.md`、`getting_started.md` 和 `ksp.md` 的代表性小节。按需从同一提交补取图片、引用库和示例，核对单独许可。记录术语决策。
-2. 本地经 CPA 调用 `deepseek-v4.1-flash`，先校验精确模型名，失败暂停，不切换。按小节提供标题路径和术语表。译文置于 `zh_CN/manual/`，目录和文件名与英文一致。只译自然语言，不增删论述。保留 MyST 指令、标签、交叉引用目标、公式、代码、选项及路径。凭据、请求日志不提交。
-3. 对照 Git 差异校审，尤其检查否定、条件、默认值和收敛判据。每章独立提交。升级上游时比较新旧英文，仅修订变更段落，保留人工修订。
-4. 使用独立的精简 Sphinx + MyST + PyData 主题配置，先验证 PETSc 特有指令、引用及 API 外链，再扩展全书。分别构建 `zh/`、`en/`，通过主题链接切换对应页面并保留共有章节标签。未翻译页面明确指向英文。站点标注非官方、上游版本、翻译方式与许可。
-5. 发布前在 GitHub Pages 项目子路径下验证公式实际渲染且无重复、代码一致、表格、图片、引用、搜索、语言切换；检查断链。Actions 仅构建和发布已提交的材料，不调用 CPA。HTML 为构建产物。由维护者决定何时公开。
+Linux、Python 3.12、Node.js 20、GNU Make。保留仓库中的符号链接。无需模型、密钥或 PETSc 安装。
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+npm install --prefix _build mathjax-full@3.2.2 jszip@3
+make site book
+cp _build/epub/PETSc-zh.epub _build/site/
+python -m http.server 8000 -d _build/site
+```
+
+访问 http://localhost:8000/ 。网页使用 MathJax，EPUB 内嵌 SVG 公式。GitHub 仓库 Settings → Pages 选择 GitHub Actions 后运行 Manual 工作流。发布只构建已有译稿。
+
+## 校订
+
+按章节对照同名文件，只改 `zh_CN/manual/` 中的自然语言，保留 MyST 标签、引用目标、公式、代码、命令行与文件路径。统一使用“线性方程组、预条件器、残差、矩阵组装、Krylov 子空间”。更新底稿时按 Git 差异翻译变动小节，复查例程、图片和公式，再构建两种格式。
