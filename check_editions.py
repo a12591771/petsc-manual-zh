@@ -40,17 +40,41 @@ for key, src in editions.items():
 for book in sorted(books):
     with ZipFile(site / book) as z:
         assert z.testzip() is None and z.read('mimetype') == b'application/epub+zip'
+        container = ET.fromstring(z.read('META-INF/container.xml'))
+        rootfile = container.find('.//{*}rootfile')
+        assert rootfile is not None, book
+        package = rootfile.attrib['full-path']
+        opf = ET.fromstring(z.read(package))
+        items = {e.attrib['id']: unquote(e.attrib['href']) for e in opf.findall('{*}manifest/{*}item')}
+        assert all(target(package, path) in z.namelist() for path in items.values()), book
         chapters = {p.replace('.html', '.xhtml') for p in expected if p.startswith('manual/')}
+        spine = [items[e.attrib['idref']] for e in opf.findall('{*}spine/{*}itemref')]
+        assert len(spine) == len(chapters) and set(spine) == chapters, book
+        assert spine[0] == 'manual/index.xhtml', book
+        images = {e.attrib['href'] for e in opf.findall('{*}manifest/{*}item') if e.get('media-type') == 'image/png'}
         ids = {}
+        equations = 0
         for chapter in chapters:
-            doc = ET.fromstring(z.read(chapter))
+            raw = z.read(target(package, chapter))
+            assert len(raw) < 256 * 1024, (book, chapter, len(raw))
+            doc = ET.fromstring(raw)
             ids[chapter] = {e.get('id') for e in doc.iter() if 'id' in e.attrib}
             for e in doc.iter():
                 if 'math' in e.get('class', '').split():
-                    assert len(e.findall('{*}svg')) == 1, (book, chapter)
+                    formulas = e.findall('{*}img')
+                    assert len(formulas) == 1, (book, chapter)
+                    image = target(chapter, formulas[0].attrib['src'])
+                    assert image in images and z.read(target(package, image)).startswith(b'\x89PNG\r\n\x1a\n'), image
+                    equations += 1
+        assert equations, book
+        ncx = ET.fromstring(z.read(target(package, 'toc.ncx')))
+        uid = ncx.find('.//{*}meta[@name="dtb:uid"]')
+        identifier = opf.find('.//{*}identifier')
+        assert uid is not None and identifier is not None and identifier.text, book
+        assert uid.get('content') == identifier.text, book
         for toc, attr in [('nav.xhtml', 'href'), ('toc.ncx', 'src')]:
             seen = set()
-            for e in ET.fromstring(z.read(toc)).iter():
+            for e in ET.fromstring(z.read(target(package, toc))).iter():
                 if attr not in e.attrib:
                     continue
                 url = urlsplit(e.get(attr))
@@ -60,4 +84,4 @@ for book in sorted(books):
                 assert name in ids and (not url.fragment or unquote(url.fragment) in ids[name]), (book, toc, url)
                 seen.add(name)
             assert seen == chapters, (book, toc, chapters - seen)
-        print(book, len(chapters), 'chapters checked')
+        print(book, len(chapters), 'chapters checked,', equations, 'equations')

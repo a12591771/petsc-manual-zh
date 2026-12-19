@@ -17,7 +17,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - run: npm install --prefix _build mathjax-full@3.2.2 jszip@3
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+      - run: npm install --prefix _build mathjax-full@3.2.2 jszip@3 @resvg/resvg-js@2.6.2
       - run: make -j2 site book
       - run: python check_editions.py
       - uses: actions/upload-pages-artifact@v3

@@ -16,19 +16,19 @@
 
 ## 本地构建（仅供维护者，在线阅读无需安装）
 
-Linux、Python 3.12、Node.js 20、GNU Make。保留仓库中的符号链接。无需模型、密钥或 PETSc 安装。
+Linux、Python 3.12、Node.js 20、GNU Make、fontconfig 和 Noto Sans CJK SC 字体。保留仓库中的符号链接。无需模型、密钥或 PETSc 安装。
 
 ```sh
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-npm install --prefix _build mathjax-full@3.2.2 jszip@3
+npm install --prefix _build mathjax-full@3.2.2 jszip@3 @resvg/resvg-js@2.6.2
 make site book
 python check_editions.py
 python -m http.server 8000 -d _build/site
 ```
 
-访问 http://localhost:8000/ 。网页使用 MathJax，EPUB 内嵌 SVG 公式。GitHub 仓库 Settings → Pages 选择 GitHub Actions 后运行 Manual 工作流。发布只构建已有译稿。
+访问 http://localhost:8000/ 。网页使用 MathJax，EPUB 使用独立的高清 PNG 公式，离线阅读无需 JavaScript。GitHub 仓库 Settings → Pages 选择 GitHub Actions 后运行 Manual 工作流。发布只构建已有译稿。
 
 ## 校订
 
