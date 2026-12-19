@@ -18,7 +18,8 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - run: npm install --prefix _build mathjax-full@3.2.2 jszip@3
-      - run: make site book && cp _build/epub/PETSc-zh.epub _build/site/
+      - run: make -j2 site book
+      - run: python check_editions.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _build/site

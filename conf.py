@@ -2,6 +2,8 @@ import os
 from docutils import nodes
 language=os.environ.get('LANGUAGE_DOC','en')
 zh=language=='zh_CN'
+edition=os.getenv('EDITION','zh') if zh else 'en'
+editions={'zh':'中文·润色版','zh-original':'中文·原译版','en':'English'}
 project='PETSc/TAO 用户手册 · 非官方译本' if zh else 'PETSc/TAO Users Manual · Unofficial edition'
 author='PETSc Developers and Contributors'
 copyright='1991–2025 UChicago Argonne, LLC and the PETSc Developers and Contributors'
@@ -10,20 +12,23 @@ root_doc='manual/index' if book else 'index'
 if book: exclude_patterns=['index.md']+[x+'/**' for x in ('overview','developers','changes','community','faq','tutorials','miscellaneous','manualpages','petsc4py','install')]
 extensions=['sphinx_design','myst_parser','sphinxcontrib.bibtex']
 myst_enable_extensions=['fieldlist','dollarmath','amsmath','deflist','colon_fence']
-bibtex_bibfiles=['zh_CN/petsc.bib' if zh else 'upstream/doc/petsc.bib']
+bibtex_bibfiles=['upstream/doc/petsc.bib']
 extensions.append('sphinx.ext.intersphinx')
 intersphinx_mapping={'petsc':('https://petsc.org/main/',os.path.abspath('upstream/objects.inv'))}
 numfig=True
 html_theme='pydata_sphinx_theme'
 html_show_sourcelink=False
-html_context={'language':language}
-html_theme_options={'navbar_end':['language','theme-switcher','navbar-icon-links'],'show_nav_level':2,'navigation_depth':4}
+html_context={'language':language,'edition':edition,'editions':editions}
+html_theme_options={'navbar_persistent':['search-button-field','language'],
+                    'navbar_end':['theme-switcher','navbar-icon-links'],
+                    'logo':{'text':'PETSc/TAO'},'show_nav_level':2,'navigation_depth':4}
 templates_path=['templates']
 html_sidebars={'**':['manual-nav.html']}
 epub_tocdepth=3
 version='7b2bb423'
-epub_basename='PETSc-zh'
-epub_identifier='urn:petsc:manual:zh:7b2bb423'
+epub_basename='PETSc-'+edition
+epub_identifier=f'urn:petsc:manual:{edition}:7b2bb423'
+epub_title=project+' · '+editions[edition]
 epub_show_urls='no'
 epub_exclude_files=['search.html','genindex.html']
 epub_math_renderer='mathjax'
@@ -35,6 +40,9 @@ def adapt(app,docname,source):
     source[0]=source[0].replace('PETSC_DOC_OUT_ROOT_PLACEHOLDER','https://petsc.org/main')
     source[0]=source[0].replace('./manual/manual.pdf','https://petsc.org/main/manual/manual.pdf').replace('../../manualpages/Mat/MATSOLVERSUPERLU.html','https://petsc.org/main/manualpages/Mat/MATSOLVERSUPERLU/')
     import re
+    if docname=='tutorials/guide_to_examples_by_physics':
+        # MathJax does not provide the LaTeX bm package.
+        source[0]=re.sub(r'\\bm\s*(\\(?:varepsilon|sigma)|[fu])\b',r'\\boldsymbol{\1}',source[0])
     if docname.startswith('manualpages/') or docname=='overview/index':
         def api(m):
             target=m[1].replace('../manualpages/','').removesuffix('.md')

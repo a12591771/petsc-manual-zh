@@ -1,1 +1,20 @@
-{% if language == 'zh_CN' %}<a class="btn" href="{{ '../' * (pagename.count('/') + 1) }}PETSc-zh.epub">EPUB</a>{% endif %}<a class="btn btn-outline-primary text-nowrap" href="{{ '../' * (pagename.count('/') + 1) }}{{ 'en' if language == 'zh_CN' else 'zh' }}/{{ pagename }}.html" onclick="this.hash=location.hash">{{ 'English' if language == 'zh_CN' else '简体中文' }}</a>
+{% set root = '../' * (pagename.count('/') + 1) %}
+{% set switch_id = unique_html_id('edition-switch') %}
+<div class="dropdown edition-switch">
+  <button id="{{ switch_id }}" type="button" class="btn btn-sm btn-outline-primary dropdown-toggle text-nowrap"
+          data-bs-toggle="dropdown" aria-expanded="false"
+          aria-label="{{ 'Language and edition' if edition == 'en' else '语言与版本' }}：{{ editions[edition] }}">
+    <span class="d-none d-sm-inline"><i class="fa-solid fa-language" aria-hidden="true"></i> {% if edition != 'en' %}中文·{% endif %}</span>{{ editions[edition].split('·')[-1] }}
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="{{ switch_id }}">
+    {% for key, label in editions.items() %}
+    <li><a class="dropdown-item{% if key == edition %} active{% endif %}" data-edition="{{ key }}"
+           {% if key == edition %}aria-current="page"{% endif %} hreflang="{{ 'en' if key == 'en' else 'zh-Hans' }}"
+           href="{{ root }}{{ key }}/{{ pagename }}.html" onclick="this.hash=location.hash">{{ label }}</a></li>
+    {% endfor %}
+    <li><hr class="dropdown-divider"></li>
+    {% for key in ['zh','zh-original'] %}
+    <li><a class="dropdown-item" href="{{ root }}PETSc-{{ key }}.epub" download>{{ editions[key] }} EPUB</a></li>
+    {% endfor %}
+  </ul>
+</div>
